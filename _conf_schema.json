@@ -1,0 +1,125 @@
+{
+  "enabled": {
+    "description": "总开关",
+    "type": "bool",
+    "hint": "关掉后不再学习，也不往回复里塞表达参考。",
+    "default": true
+  },
+  "learn_private": {
+    "description": "学习私聊说法",
+    "type": "bool",
+    "hint": "只从你自己发给机器人的私聊里学。",
+    "default": true
+  },
+  "learn_group": {
+    "description": "学习群聊说法",
+    "type": "bool",
+    "hint": "打开后，群里每个说话的人各自一份档案。默认关闭。",
+    "default": false
+  },
+  "inject_private": {
+    "description": "私聊注入",
+    "type": "bool",
+    "default": true
+  },
+  "inject_group": {
+    "description": "群聊注入",
+    "type": "bool",
+    "hint": "回复这个人时，用这个人已经采纳的说法。",
+    "default": true
+  },
+  "inject_enabled": {
+    "description": "允许注入",
+    "type": "bool",
+    "hint": "总的注入开关。每个人还能用「表达 开关」自己暂停。",
+    "default": true
+  },
+  "inject_scene_rules": {
+    "description": "注入场景习惯",
+    "type": "bool",
+    "hint": "样本够了之后，把闲聊、提问、请求、短确认的节奏也带上。",
+    "default": true
+  },
+  "learning_mode": {
+    "description": "学习强度",
+    "type": "string",
+    "hint": "light 只学句法，balanced 适中，aggressive 多提几条情境说法。",
+    "default": "balanced"
+  },
+  "batch_size": {
+    "description": "多少条新原话学一次",
+    "type": "int",
+    "hint": "攒够就在后台学一轮，不挡住当条回复。",
+    "default": 8
+  },
+  "min_samples": {
+    "description": "至少几条才调用模型",
+    "type": "int",
+    "default": 6
+  },
+  "learn_interval_minutes": {
+    "description": "两轮学习的最短间隔（分钟）",
+    "type": "int",
+    "default": 10
+  },
+  "max_samples": {
+    "description": "每人保留的原话条数",
+    "type": "int",
+    "default": 200
+  },
+  "max_sample_chars": {
+    "description": "单条原话最多留多少字",
+    "type": "int",
+    "default": 180
+  },
+  "max_rules": {
+    "description": "规则上限",
+    "type": "int",
+    "hint": "超了先丢掉最早的已拒绝，再丢待审。",
+    "default": 160
+  },
+  "rules_per_turn": {
+    "description": "每轮最多注入几条",
+    "type": "int",
+    "default": 2
+  },
+  "inject_budget": {
+    "description": "注入文本字数预算",
+    "type": "int",
+    "default": 900
+  },
+  "auto_approve": {
+    "description": "自动采纳",
+    "type": "bool",
+    "hint": "默认关闭。打开后，证据够、置信够的新说法会直接进回复。",
+    "default": false
+  },
+  "auto_approve_min_evidence": {
+    "description": "自动采纳需要的原话条数",
+    "type": "int",
+    "default": 2
+  },
+  "auto_approve_min_confidence": {
+    "description": "自动采纳的最低置信",
+    "type": "float",
+    "hint": "0 到 1。模型没给到这个数就仍进待审。",
+    "default": 0.72
+  },
+  "feedback_window_minutes": {
+    "description": "纠正生效窗口（分钟）",
+    "type": "int",
+    "hint": "注入之后这段时间内，说「别这么说」或「这个语气可以」才算在刚用的那几条上。",
+    "default": 10
+  },
+  "announce_learn": {
+    "description": "后台学完时写日志",
+    "type": "bool",
+    "default": false
+  },
+  "archive_title": {
+    "description": "档案标题",
+    "type": "string",
+    "hint": "档案第一行的名字。空着就等「表达 称呼」或者导入旧档案时带上。",
+    "default": ""
+  }
+}

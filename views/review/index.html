@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>表达审核</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <p class="eyebrow">AstrBot · 表达学习</p>
+        <h1>人工审核</h1>
+      </div>
+      <button id="refresh" type="button">刷新</button>
+    </header>
+    <p id="status" class="status" role="status"></p>
+    <div class="layout">
+      <aside>
+        <h2>谁的说法</h2>
+        <ul id="people"></ul>
+      </aside>
+      <main>
+        <div class="toolbar">
+          <div class="tabs" role="tablist">
+            <button type="button" data-state="pending" class="on">待审</button>
+            <button type="button" data-state="approved">已采纳</button>
+            <button type="button" data-state="rejected">已拒绝</button>
+            <button type="button" data-state="scene">场景习惯</button>
+          </div>
+          <button id="approve-all" type="button">通过全部待审</button>
+        </div>
+        <section id="meta" class="meta"></section>
+        <section id="list"></section>
+      </main>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

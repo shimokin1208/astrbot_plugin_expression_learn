@@ -1,0 +1,29 @@
+name: astrbot_plugin_expression_learn
+display_name: 表达学习
+author: shimokin1208
+license: MIT
+version: 1.1.0
+repo: https://github.com/shimokin1208/astrbot_plugin_expression_learn
+description: 只保留发言学习、审核和纠正。从对方原话里归纳可复用说法，审过之后轻轻用进回复。不含日程、日记、主动消息。
+desc: 单独的表达学习与纠正。学说法、待审、注入、纠正，不带陪伴插件里的其他功能。
+help: |
+  私聊发送：
+  - 表达 / 表达 帮助
+  - 表达 档案 / 待审 / 通过 / 拒绝 / 停用 / 改
+  - 表达 学习 / 别学 / 开关 / 导入 / 导出
+  直接说「不要说『某个词』」会立刻记住。
+  人工审核在 AstrBot 后台：插件 → 表达学习 → 视图 → 表达审核。
+  聊天里的「表达 通过 / 拒绝」仍然可用。
+category: 聊天增强
+tags:
+  - 表达学习
+  - 风格
+  - 纠正
+support_platforms:
+  - aiocqhttp
+  - qq_official
+  - qq_official_webhook
+  - weixin_oc
+  - wechat_native
+  - telegram
+astrbot_version: ">=4.5.0"
