@@ -4,8 +4,8 @@ author: shimokin1208
 license: MIT
 version: 1.1.0
 repo: https://github.com/shimokin1208/astrbot_plugin_expression_learn
-description: 只保留发言学习、审核和纠正。从对方原话里归纳可复用说法，审过之后轻轻用进回复。不含日程、日记、主动消息。
-desc: 单独的表达学习与纠正。学说法、待审、注入、纠正，不带陪伴插件里的其他功能。
+description: 记住一个人怎么说话。说法先待审，通过之后才用进回复，说得不对可以当场改。
+desc: 从聊天里学说法，后台或命令里审核，通过的才影响回复。
 help: |
   私聊发送：
   - 表达 / 表达 帮助
