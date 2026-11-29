@@ -4,31 +4,32 @@ Only expression learning, review and correction. No schedule, diary or
 proactive life simulation.
 """
 
-from __future__ import annotations
-
 import asyncio
-import sys
 from datetime import datetime
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
 
 from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.star import Context, Star, register
 
-from core.commands import parse_command
-from core.correct import apply_feedback, apply_forbid, feedback_kind
-from core.fingerprint import classify_message
-from core.inject import mark_used, render_injection, select_rules, select_scene_rule
-from core.learn import apply_learning, build_prompt, extract_json, limit_for
-from core.ops import absorb_import_piece, export_json, handle_command, import_text, looks_like_archive, remember_sample
-from core.profile import TZ, sample_texts
-from core.store import Store
+from .core.commands import parse_command
+from .core.correct import apply_feedback, apply_forbid, feedback_kind
+from .core.fingerprint import classify_message
+from .core.inject import mark_used, render_injection, select_rules, select_scene_rule
+from .core.learn import apply_learning, build_prompt, extract_json, limit_for
+from .core.ops import (
+    absorb_import_piece,
+    export_json,
+    handle_command,
+    import_text,
+    looks_like_archive,
+    remember_sample,
+)
+from .core.profile import TZ, sample_texts
+from .core.store import Store
 
 PLUGIN_NAME = "astrbot_plugin_expression_learn"
+ROOT = Path(__file__).resolve().parent
 
 try:
     from astrbot.api.star import StarTools
@@ -38,9 +39,9 @@ except Exception:  # pragma: no cover - older AstrBot
 
 @register(
     "astrbot_plugin_expression_learn",
-    "local",
-    "只做表达学习、审核和纠正。从对方的说法里归纳可复用句式，审过之后轻轻用进回复。",
-    "1.0.0",
+    "shimokin1208",
+    "记住一个人怎么说话。说法先待审，通过之后才用进回复。",
+    "1.1.0",
 )
 class ExpressionLearn(Star):
     def __init__(self, context: Context, config=None):
@@ -108,14 +109,14 @@ class ExpressionLearn(Star):
     async def api_profiles(self):
         from astrbot.api.web import json_response
 
-        from core.review_board import list_profiles
+        from .core.review_board import list_profiles
 
         return json_response(list_profiles(self.store))
 
     async def api_profile(self, user_id: str = ""):
         from astrbot.api.web import error_response, json_response, request
 
-        from core.review_board import profile_detail
+        from .core.review_board import profile_detail
 
         params = getattr(request, "path_params", None) or {}
         user_id = user_id or params.get("user_id") or ""
@@ -129,7 +130,7 @@ class ExpressionLearn(Star):
     async def api_review(self):
         from astrbot.api.web import error_response, json_response, request
 
-        from core.review_board import apply_review
+        from .core.review_board import apply_review
 
         payload = await request.json(default={})
         if not isinstance(payload, dict):

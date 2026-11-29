@@ -1,24 +1,10 @@
 name: astrbot_plugin_expression_learn
 display_name: 表达学习
+short_desc: 记一个人怎么说话，通过之后才用进回复。
+desc: 记住一个人怎么说话。说法先待审，通过之后才用进回复，说得不对可以当场改。
+version: v1.1.0
 author: shimokin1208
-license: MIT
-version: 1.1.0
 repo: https://github.com/shimokin1208/astrbot_plugin_expression_learn
-description: 记住一个人怎么说话。说法先待审，通过之后才用进回复，说得不对可以当场改。
-desc: 从聊天里学说法，后台或命令里审核，通过的才影响回复。
-help: |
-  私聊发送：
-  - 表达 / 表达 帮助
-  - 表达 档案 / 待审 / 通过 / 拒绝 / 停用 / 改
-  - 表达 学习 / 别学 / 开关 / 导入 / 导出
-  直接说「不要说『某个词』」会立刻记住。
-  人工审核在 AstrBot 后台：插件 → 表达学习 → 视图 → 表达审核。
-  聊天里的「表达 通过 / 拒绝」仍然可用。
-category: 聊天增强
-tags:
-  - 表达学习
-  - 风格
-  - 纠正
 support_platforms:
   - aiocqhttp
   - qq_official
