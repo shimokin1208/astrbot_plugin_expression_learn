@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import re
 
-from .profile import clip, set_state, touch
+from .profile import clip, new_profile, set_state, touch
 
 _FIELDS = ("situation", "pattern", "instruction", "avoid", "intent", "kind", "scene")
 _LIMITS = {
@@ -159,6 +160,12 @@ def apply_review(store, payload: dict) -> dict:
             missing.append(rule_id)
             continue
         if action == "approve":
+            for key in _FIELDS:
+                if key not in payload:
+                    continue
+                rule[key] = clip(str(payload.get(key) or ""), _LIMITS[key])
+            if rule.get("kind") not in {"style", "grammar"}:
+                rule["kind"] = "style"
             set_state(profile, rule, "approved")
         elif action == "reject":
             set_state(profile, rule, "rejected")
@@ -183,3 +190,28 @@ def apply_review(store, payload: dict) -> dict:
         "missing": missing,
         "profile": profile_detail(store, user_id, str(payload.get("state") or "")),
     }
+
+
+def import_archive(store, user_id: str, text: str, user_name: str = "") -> dict:
+    from .ops import import_text
+
+    body = str(text or "").strip()
+    if not body:
+        return {"error": "档案是空的"}
+    if len(body) > 200_000:
+        return {"error": "档案太长，超过 20 万字了"}
+    found = re.search(r"表达学习档案（用户\s*([^）\n]+)）", body)
+    guessed = found.group(1).strip() if found else ""
+    user_id = str(user_id or "").strip() or guessed
+    if not user_id:
+        return {"error": "先填账号。档案标题里没有「用户 xxx」。"}
+    if store.path_for(user_id).exists():
+        profile = store.load(user_id, user_name)
+    else:
+        profile = new_profile(user_id, user_name)
+    if user_name:
+        profile["user_name"] = user_name
+    note = import_text(profile, body)
+    store.save(profile)
+    return {"ok": True, "note": note, "profile": profile_detail(store, user_id)}
+

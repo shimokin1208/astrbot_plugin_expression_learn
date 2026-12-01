@@ -9,31 +9,68 @@
   <body>
     <header class="top">
       <div>
-        <p class="eyebrow">AstrBot · 表达学习</p>
-        <h1>人工审核</h1>
+        <p class="eyebrow">表达学习</p>
+        <h1>审核</h1>
       </div>
       <button id="refresh" type="button">刷新</button>
     </header>
-    <p id="status" class="status" role="status"></p>
+    <p id="status" class="status" role="status">页面在连后台。</p>
+
+    <section class="importer">
+      <div class="row">
+        <label>账号
+          <input id="user-id" type="text" placeholder="QQ 或用户 id。档案标题里有就可以空着" autocomplete="off" />
+        </label>
+        <label>称呼
+          <input id="user-name" type="text" placeholder="可空" autocomplete="off" />
+        </label>
+      </div>
+      <label class="wide">把整份「表达学习档案」贴这里
+        <textarea id="archive" rows="6" placeholder="从「×× · 表达学习档案」贴到原文样本。插件里没有预置那份事例，贴一次才会出现在下面。"></textarea>
+      </label>
+      <button id="do-import" type="button" class="primary">导入这份档案</button>
+    </section>
+
     <div class="layout">
       <aside>
-        <h2>谁的说法</h2>
+        <h2>谁</h2>
         <ul id="people"></ul>
       </aside>
       <main>
-        <div class="toolbar">
-          <div class="tabs" role="tablist">
-            <button type="button" data-state="pending" class="on">待审</button>
-            <button type="button" data-state="approved">已采纳</button>
-            <button type="button" data-state="rejected">已拒绝</button>
-            <button type="button" data-state="scene">场景习惯</button>
-          </div>
-          <button id="approve-all" type="button">通过全部待审</button>
+        <div class="tabs" role="tablist">
+          <button type="button" data-state="pending" class="on">待审</button>
+          <button type="button" data-state="approved">已采纳</button>
+          <button type="button" data-state="rejected">已拒绝</button>
+          <button type="button" data-state="scene">场景习惯</button>
         </div>
-        <section id="meta" class="meta"></section>
-        <section id="list"></section>
+        <p id="meta" class="meta"></p>
+        <div class="work">
+          <section id="list"></section>
+          <form id="editor" class="editor">
+            <h2>改这条</h2>
+            <p id="editor-hint" class="hint">先在左边点一条。这里的字会进回复用的参考，不是直接替换发出去的句子。</p>
+            <label>情境<input name="situation" /></label>
+            <label>说法<input name="pattern" /></label>
+            <label class="wide">用法<textarea name="instruction" rows="4"></textarea></label>
+            <label class="wide">别用<textarea name="avoid" rows="3"></textarea></label>
+            <label>意向<input name="intent" /></label>
+            <label>类型
+              <select name="kind">
+                <option value="style">说法</option>
+                <option value="grammar">句式</option>
+              </select>
+            </label>
+            <div class="actions">
+              <button type="submit" class="primary">保存文案</button>
+              <button type="button" id="do-approve" class="primary">通过</button>
+              <button type="button" id="do-reject" class="danger">拒绝</button>
+              <button type="button" id="approve-all">通过全部待审</button>
+            </div>
+          </form>
+        </div>
+        <section id="extra"></section>
       </main>
     </div>
-    <script type="module" src="./app.js"></script>
+    <script src="./app.js"></script>
   </body>
 </html>

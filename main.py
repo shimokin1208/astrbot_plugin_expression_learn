@@ -41,7 +41,7 @@ except Exception:  # pragma: no cover - older AstrBot
     "astrbot_plugin_expression_learn",
     "shimokin1208",
     "记住一个人怎么说话。说法先待审，通过之后才用进回复。",
-    "1.1.0",
+    "1.2.0",
 )
 class ExpressionLearn(Star):
     def __init__(self, context: Context, config=None):
@@ -124,20 +124,28 @@ class ExpressionLearn(Star):
         state = query.get("state", "") if query is not None else ""
         detail = profile_detail(self.store, str(user_id), str(state or ""))
         if detail is None:
-            return error_response("没有这份档案", 404)
+            return error_response("没有这份档案", status_code=404)
         return json_response(detail)
 
     async def api_review(self):
         from astrbot.api.web import error_response, json_response, request
 
-        from .core.review_board import apply_review
+        from .core.review_board import apply_review, import_archive
 
         payload = await request.json(default={})
         if not isinstance(payload, dict):
             return error_response("请求不对")
         user_id = str(payload.get("user_id") or "")
-        async with self._lock(user_id or "_"):
-            result = apply_review(self.store, payload)
+        async with self._lock(user_id or "_import"):
+            if str(payload.get("action") or "") == "import":
+                result = import_archive(
+                    self.store,
+                    user_id,
+                    str(payload.get("text") or ""),
+                    str(payload.get("user_name") or ""),
+                )
+            else:
+                result = apply_review(self.store, payload)
         if result.get("error"):
             return error_response(result["error"])
         return json_response(result)

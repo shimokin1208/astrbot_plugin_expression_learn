@@ -14,7 +14,7 @@ from core.inject import render_injection, select_rules
 from core.learn import apply_learning, extract_json
 from core.ops import handle_command, import_text
 from core.profile import add_sample, make_rule, new_profile, upsert_rule
-from core.review_board import apply_review, list_profiles, profile_detail
+from core.review_board import apply_review, import_archive, list_profiles, profile_detail
 from core.similarity import same_pattern
 from core.store import Store
 
@@ -226,6 +226,21 @@ class ReviewBoardTests(unittest.TestCase):
             self.assertEqual(detail["rules"][0]["state"], "approved")
             self.assertEqual(approved["changed"], 1)
             self.assertIsNone(profile_detail(store, "nobody"))
+
+    def test_dashboard_import_uses_archive_user(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Store(Path(folder) / "src")
+            profile = new_profile("2559099352", "瑾")
+            profile["title"] = "十六"
+            upsert_rule(profile, make_rule(situation="打断", pattern="叽里咕噜说啥呢", instruction="笑着打断", state="approved"))
+            source.save(profile)
+            text = render_archive(profile)
+            target = Store(Path(folder) / "dst")
+            result = import_archive(target, "", text)
+            self.assertTrue(result["ok"])
+            self.assertEqual(result["profile"]["user_id"], "2559099352")
+            self.assertEqual(result["profile"]["approved"], 1)
+            self.assertIn("叽里咕噜", result["profile"]["rules"][0]["pattern"])
 
 
 if __name__ == "__main__":
