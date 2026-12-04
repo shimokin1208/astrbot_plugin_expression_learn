@@ -2,7 +2,7 @@ name: astrbot_plugin_expression_learn
 display_name: 表达学习
 short_desc: 记一个人怎么说话，通过之后才用进回复。
 desc: 记住一个人怎么说话。说法先待审，通过之后才用进回复，说得不对可以当场改。
-version: v1.2.0
+version: v1.2.1
 author: shimokin1208
 repo: https://github.com/shimokin1208/astrbot_plugin_expression_learn
 support_platforms:

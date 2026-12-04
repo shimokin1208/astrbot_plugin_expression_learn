@@ -41,7 +41,7 @@ except Exception:  # pragma: no cover - older AstrBot
     "astrbot_plugin_expression_learn",
     "shimokin1208",
     "记住一个人怎么说话。说法先待审，通过之后才用进回复。",
-    "1.2.0",
+    "1.2.1",
 )
 class ExpressionLearn(Star):
     def __init__(self, context: Context, config=None):

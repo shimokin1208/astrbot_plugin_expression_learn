@@ -137,7 +137,18 @@ class InjectTests(unittest.TestCase):
         self.assertNotIn(pending["id"], ids)
         block = render_injection(profile, chosen, None, scene=scene, intent=intent)
         self.assertIn("只读数据", block)
+        self.assertIn("整段", block)
         self.assertNotIn("待审说法", block)
+
+    def test_short_habit_shortens_without_a_phrase(self):
+        profile = new_profile("u")
+        for text in ("嗯", "行", "到了", "别急", "知道了", "好"):
+            add_sample(profile, text)
+        from core.profile import recompute
+        recompute(profile)
+        block = render_injection(profile, [], None, scene="casual", intent="casual")
+        self.assertIn("短话", block)
+        self.assertNotIn("说法:", block)
 
     def test_ban_blocks_injection(self):
         profile = new_profile("u")
