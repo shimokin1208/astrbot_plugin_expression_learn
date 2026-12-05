@@ -43,7 +43,7 @@ except Exception:  # pragma: no cover - older AstrBot
     "astrbot_plugin_expression_learn",
     "shimokin1208",
     "记住一个人怎么说话。说法先待审，通过之后才用进回复。",
-    "1.3.2",
+    "1.3.3",
 )
 class ExpressionLearn(Star):
     def __init__(self, context: Context, config=None):
@@ -523,10 +523,17 @@ def _inject(req, text: str) -> None:
 
 def _text_part(text: str):
     try:
-        from astrbot.api.message_components import Plain
-        return Plain(text)
+        from astrbot.core.agent.message import TextPart
     except Exception:
         return None
+    try:
+        part = TextPart(text=text)
+    except TypeError:
+        return None
+    marker = getattr(part, "mark_as_temp", None)
+    if callable(marker):
+        marker()
+    return part
 
 
 async def _file_result(event, path: Path):
