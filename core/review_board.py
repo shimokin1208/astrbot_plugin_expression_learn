@@ -45,7 +45,7 @@ def _rule_view(rule: dict, index: int) -> dict:
         "evidence_count": int(rule.get("evidence_count") or 0),
         "use_count": int(rule.get("use_count") or 0),
         "confidence": rule.get("confidence") or 0,
-        "evidence": list(rule.get("evidence") or [])[:6],
+        "evidence": list(rule.get("evidence") or [])[:12],
         "negative": int(rule.get("negative") or 0),
         "positive": int(rule.get("positive") or 0),
         "updated_at": rule.get("updated_at") or "",
@@ -200,7 +200,7 @@ def import_archive(store, user_id: str, text: str, user_name: str = "") -> dict:
         return {"error": "档案是空的"}
     if len(body) > 200_000:
         return {"error": "档案太长，超过 20 万字了"}
-    found = re.search(r"表达学习档案（用户\s*([^）\n]+)）", body)
+    found = re.search(r"表达学习档案（用户\s*([^\uff09\n]+)\uff09", body)
     guessed = found.group(1).strip() if found else ""
     user_id = str(user_id or "").strip() or guessed
     if not user_id:
@@ -214,4 +214,3 @@ def import_archive(store, user_id: str, text: str, user_name: str = "") -> dict:
     note = import_text(profile, body)
     store.save(profile)
     return {"ok": True, "note": note, "profile": profile_detail(store, user_id)}
-
