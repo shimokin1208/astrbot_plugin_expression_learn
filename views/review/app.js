@@ -10,7 +10,14 @@
   const userNameInput = document.querySelector("#user-name");
   const archiveInput = document.querySelector("#archive");
 
-  const state = { bridge: null, userId: "", tab: "pending", profile: null, ruleId: "" };
+  const state = {
+    bridge: null,
+    userId: "",
+    tab: "pending",
+    profile: null,
+    ruleId: "",
+    openId: "",
+  };
 
   function say(text, bad) {
     statusEl.textContent = text || "";
@@ -72,6 +79,8 @@
       button.addEventListener("click", () => {
         state.userId = row.user_id;
         userIdInput.value = row.user_id;
+        state.openId = "";
+        state.ruleId = "";
         loadProfile();
       });
       const item = document.createElement("li");
@@ -101,30 +110,90 @@
     renderExtra(profile);
   }
 
-  function renderRules(rules) {
-    listEl.replaceChildren();
+  function ensureOneOpen(rules) {
     if (!rules.length) {
-      listEl.innerHTML = '<p class="empty">这一栏是空的。</p>';
-      if (!state.ruleId) fillEditor(null);
+      state.openId = "";
       return;
     }
     if (!rules.some((rule) => rule.id === state.ruleId)) {
       state.ruleId = rules[0].id;
     }
+    if (!rules.some((rule) => rule.id === state.openId)) {
+      state.openId = state.ruleId || rules[0].id;
+    }
+  }
+
+  function fieldBlock(kind, label, bodyHtml) {
+    return '<div class="field field-' + kind + '">' +
+      '<span class="field-label">' + escapeHtml(label) + "</span>" +
+      '<div class="field-body">' + bodyHtml + "</div>" +
+      "</div>";
+  }
+
+  function evidenceHtml(rule) {
+    const quotes = Array.isArray(rule.evidence) ? rule.evidence.filter(Boolean) : [];
+    if (!quotes.length) {
+      return '<p class="evidence-empty">这条还没有挂上事例原句。学习时会把样本里的原话挂在这里。</p>';
+    }
+    return '<ul class="evidence-list">' +
+      quotes.map((item) => "<li>" + escapeHtml(item) + "</li>").join("") +
+      "</ul>";
+  }
+
+  function renderRules(rules) {
+    listEl.replaceChildren();
+    if (!rules.length) {
+      listEl.innerHTML = '<p class="empty">这一栏是空的。</p>';
+      state.openId = "";
+      if (!state.ruleId) fillEditor(null);
+      return;
+    }
+    ensureOneOpen(rules);
+
     for (const rule of rules) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "card" + (rule.id === state.ruleId ? " on" : "");
-      button.innerHTML = '<p class="situation">' + escapeHtml(rule.situation || "没写情境") + "</p>"
-        + '<p class="pattern">' + escapeHtml(rule.pattern || "（没有固定说法）") + "</p>"
-        + '<p class="detail">' + escapeHtml(rule.instruction || "") + "</p>";
-      button.addEventListener("click", () => {
+      const open = rule.id === state.openId;
+      const selected = rule.id === state.ruleId;
+      const card = document.createElement("article");
+      card.className = "rule-card state-" + (rule.state || "pending") +
+        (selected ? " on" : "") +
+        (open ? " open" : "");
+      card.dataset.id = rule.id;
+
+      const head = document.createElement("button");
+      head.type = "button";
+      head.className = "rule-head";
+      const kindLabel = rule.kind === "grammar" ? "句式" : "说法";
+      const evidenceCount = rule.evidence_count || (rule.evidence || []).length || 0;
+      const metaBits = [kindLabel, rule.intent || "casual", "原句 " + evidenceCount];
+      const stateLabel = rule.state === "approved" ? "已采纳" : rule.state === "rejected" ? "已拒绝" : "待审";
+      head.innerHTML = '<div class="rule-topline">' +
+        '<span class="badge">' + escapeHtml(stateLabel) + "</span>" +
+        "<span>" + escapeHtml(metaBits.join(" · ")) + "</span>" +
+        '<span class="chevron">' + (open ? "收起" : "展开") + "</span>" +
+        "</div>" +
+        fieldBlock("situation", "情境", escapeHtml(rule.situation || "没写情境")) +
+        fieldBlock("pattern", "说法", escapeHtml(rule.pattern || "（没有固定说法）"));
+
+      head.addEventListener("click", () => {
         state.ruleId = rule.id;
+        if (state.openId === rule.id) {
+          state.openId = "";
+        } else {
+          state.openId = rule.id;
+        }
         render();
       });
-      listEl.append(button);
+
+      const body = document.createElement("div");
+      body.className = "rule-body";
+      body.innerHTML = fieldBlock("instruction", "用法", escapeHtml(rule.instruction || "（空）")) +
+        fieldBlock("avoid", "别用", escapeHtml(rule.avoid || "（没有）")) +
+        fieldBlock("evidence", "事例原句", evidenceHtml(rule));
+
+      card.append(head, body);
+      listEl.append(card);
     }
-    fillEditor(rules.find((rule) => rule.id === state.ruleId));
+    fillEditor(rules.find((rule) => rule.id === state.ruleId) || null);
   }
 
   function renderScenes(rows) {
@@ -135,9 +204,9 @@
     }
     for (const rule of rows) {
       const card = document.createElement("article");
-      card.className = "card";
-      card.innerHTML = '<p class="situation">' + escapeHtml(rule.label || rule.scene) + " · " + escapeHtml(rule.state) + "</p>"
-        + '<p class="pattern">' + escapeHtml(rule.instruction || "") + "</p>";
+      card.className = "scene-card";
+      card.innerHTML = fieldBlock("situation", "场景", escapeHtml((rule.label || rule.scene) + " · " + (rule.state || ""))) +
+        fieldBlock("instruction", "习惯", escapeHtml(rule.instruction || ""));
       const actions = document.createElement("div");
       actions.className = "actions";
       const on = document.createElement("button");
@@ -161,9 +230,9 @@
     const samples = profile.recent_samples || [];
     const block = document.createElement("div");
     block.className = "extra";
-    block.innerHTML = "<h2>别说</h2><p>" + (banned.length ? escapeHtml(banned.join("、")) : "没有") + "</p>"
-      + "<h2>最近原话</h2>"
-      + (samples.length ? "<ul class=\"quotes\">" + samples.map((item) => "<li>" + escapeHtml(item) + "</li>").join("") + "</ul>" : "<p class=\"empty\">没有原话样本。</p>");
+    block.innerHTML = "<h2>别说</h2><p>" + (banned.length ? escapeHtml(banned.join("、")) : "没有") + "</p>" +
+      "<h2>最近原话</h2>" +
+      (samples.length ? "<ul class=\"quotes\">" + samples.map((item) => "<li>" + escapeHtml(item) + "</li>").join("") + "</ul>" : "<p class=\"empty\">没有原话样本。</p>");
     extraEl.append(block);
   }
 
@@ -226,6 +295,7 @@
     button.addEventListener("click", () => {
       state.tab = button.dataset.state;
       state.ruleId = "";
+      state.openId = "";
       document.querySelectorAll(".tabs button").forEach((item) => {
         item.classList.toggle("on", item === button);
       });
@@ -233,35 +303,44 @@
     });
   });
 
+  document.querySelector("#refresh").addEventListener("click", async () => {
+    try {
+      await loadPeople();
+      await loadProfile();
+    } catch (error) {
+      say(error && error.message ? error.message : "刷新失败", true);
+    }
+  });
+
   editor.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (!state.ruleId) {
-      say("先点一条再保存", true);
-      return;
-    }
+    if (!state.ruleId) return;
     review(Object.assign({ action: "save", rule_id: state.ruleId }, currentFields()));
   });
 
   document.querySelector("#do-approve").addEventListener("click", () => {
-    if (!state.ruleId) return say("先点一条", true);
-    review(Object.assign({ action: "approve", rule_id: state.ruleId }, currentFields(), { action: "approve" }));
+    if (!state.ruleId) return;
+    review(Object.assign({ action: "approve", rule_id: state.ruleId }, currentFields()));
   });
+
   document.querySelector("#do-reject").addEventListener("click", () => {
-    if (!state.ruleId) return say("先点一条", true);
+    if (!state.ruleId) return;
     review({ action: "reject", rule_id: state.ruleId });
   });
-  document.querySelector("#approve-all").addEventListener("click", () => review({ action: "approve_pending" }));
-  document.querySelector("#refresh").addEventListener("click", () => boot(false));
+
+  document.querySelector("#approve-all").addEventListener("click", () => {
+    review({ action: "approve_pending" });
+  });
+
   document.querySelector("#do-import").addEventListener("click", () => {
     const text = archiveInput.value.trim();
     if (!text) {
-      say("先把档案贴进上面的框", true);
+      say("先贴档案", true);
       return;
     }
-    state.userId = userIdInput.value.trim();
     review({
       action: "import",
-      user_id: state.userId,
+      user_id: state.userId || userIdInput.value.trim(),
       user_name: userNameInput.value.trim(),
       text: text,
     }).then((ok) => {
@@ -269,31 +348,22 @@
     });
   });
 
-  async function boot(first) {
+  (async function boot() {
+    const bridge = await waitForBridge();
+    if (!bridge) {
+      say("页面桥没挂上，刷新插件详情再试。", true);
+      return;
+    }
+    state.bridge = bridge;
     try {
-      if (!state.bridge) {
-        say("在等后台页面接口…");
-        state.bridge = await waitForBridge();
-        if (!state.bridge) {
-          say("这一页没连上 AstrBot。重载插件，再从插件详情里打开「表达审核」。", true);
-          return;
-        }
-        if (state.bridge.ready) {
-          const context = await Promise.race([
-            state.bridge.ready(),
-            new Promise((resolve) => setTimeout(() => resolve(null), 4000)),
-          ]);
-          if (context && context.isDark) document.body.classList.add("dark");
-        }
-      }
+      if (typeof bridge.ready === "function") await bridge.ready();
+    } catch (_) {}
+    try {
       await loadPeople();
       await loadProfile();
-      if (first && !state.profile) say("插件里没有预置事例档案。贴到上面，或等聊天里学出来。");
+      say("可以审了。");
     } catch (error) {
-      say(error && error.message ? error.message : "后台没连上", true);
+      say(error && error.message ? error.message : "读档案失败", true);
     }
-  }
-
-  fillEditor(null);
-  boot(true);
+  })();
 })();
