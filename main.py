@@ -5,6 +5,7 @@ proactive life simulation.
 """
 
 import asyncio
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.star import Context, Star, register
 
+from .core.burst import BurstBuffer
 from .core.commands import parse_command
 from .core.correct import apply_feedback, apply_forbid, feedback_kind
 from .core.fingerprint import classify_message
@@ -41,7 +43,7 @@ except Exception:  # pragma: no cover - older AstrBot
     "astrbot_plugin_expression_learn",
     "shimokin1208",
     "记住一个人怎么说话。说法先待审，通过之后才用进回复。",
-    "1.2.1",
+    "1.3.0",
 )
 class ExpressionLearn(Star):
     def __init__(self, context: Context, config=None):
@@ -50,6 +52,7 @@ class ExpressionLearn(Star):
         self.store = Store(self._data_dir())
         self.locks: dict[str, asyncio.Lock] = {}
         self.running: set[str] = set()
+        self.bursts = BurstBuffer()
         self._register_web()
 
     def _data_dir(self) -> Path:
@@ -150,7 +153,7 @@ class ExpressionLearn(Star):
             return error_response(result["error"])
         return json_response(result)
 
-    @filter.event_message_type(filter.EventMessageType.ALL)
+    @filter.event_message_type(filter.EventMessageType.ALL, priority=800)
     async def on_message(self, event: AstrMessageEvent):
         if not self._cfg("enabled", True) or _is_self(event):
             return
@@ -184,6 +187,9 @@ class ExpressionLearn(Star):
                     note = await self._learn(profile, _umo(event), force=True)
                     self.store.save(profile)
                     yield event.plain_result(note)
+                    return
+                if action in {"等待", "静默"}:
+                    yield event.plain_result(self._set_wait(arg))
                     return
                 result = handle_command(profile, action, arg)
                 self.store.save(profile)
@@ -234,6 +240,21 @@ class ExpressionLearn(Star):
                     schedule = True
         if schedule:
             asyncio.create_task(self._learn_later(user_id, _sender_name(event), _umo(event)))
+        if not self._should_merge(event):
+            return
+        wait = self._merge_seconds("merge_wait_seconds", 6, low=1, high=120)
+        limit = self._merge_seconds("merge_max_seconds", 30, low=wait, high=180)
+        key = _burst_key(event)
+        token, immediate = self.bursts.push(key, text, now=time.monotonic(), max_seconds=limit)
+        if immediate:
+            _set_prompt(event, immediate)
+            return
+        await asyncio.sleep(wait)
+        merged = self.bursts.finish(key, token)
+        if not merged:
+            _stop(event)
+            return
+        _set_prompt(event, merged)
 
     @filter.on_llm_request()
     async def on_llm(self, event: AstrMessageEvent, req):
@@ -271,6 +292,33 @@ class ExpressionLearn(Star):
                 mark_used(profile, rules, scene=scene, intent=intent)
                 self.store.save(profile)
         _inject(req, block)
+
+    def _should_merge(self, event: AstrMessageEvent) -> bool:
+        if not self._cfg("merge_enabled", True):
+            return False
+        if _group_id(event):
+            return bool(self._cfg("merge_group", False))
+        return bool(self._cfg("merge_private", True))
+
+    def _merge_seconds(self, key: str, default: float, *, low: float, high: float) -> float:
+        try:
+            value = float(self._cfg(key, default))
+        except (TypeError, ValueError):
+            value = float(default)
+        return min(high, max(low, value))
+
+    def _set_wait(self, arg: str) -> str:
+        try:
+            seconds = int(float((arg or "").strip()))
+        except (TypeError, ValueError):
+            current = int(self._merge_seconds("merge_wait_seconds", 6, low=1, high=120))
+            return f"现在是静默 {current} 秒。要改就发：表达 等待 6"
+        seconds = min(120, max(1, seconds))
+        try:
+            self.config["merge_wait_seconds"] = seconds
+        except Exception:
+            logger.warning("表达学习没能把静默时间写进配置。")
+        return f"静默改成 {seconds} 秒。连续发来的消息会攒到这时，再一起回一次。"
 
     async def _learn_later(self, user_id: str, user_name: str, umo: str) -> None:
         try:
@@ -407,6 +455,34 @@ def _group_id(event):
     if callable(fn):
         return fn()
     return None
+
+
+def _burst_key(event) -> str:
+    return "|".join([
+        _umo(event),
+        _group_id(event),
+        _sender_id(event),
+    ])
+
+
+def _set_prompt(event, text: str) -> None:
+    event.message_str = text
+    message = getattr(event, "message_obj", None)
+    if message is None:
+        return
+    try:
+        message.message_str = text
+    except Exception:
+        pass
+    chain = getattr(message, "message", None)
+    if not isinstance(chain, list):
+        return
+    written = False
+    for piece in chain:
+        if type(piece).__name__ != "Plain":
+            continue
+        piece.text = text if not written else ""
+        written = True
 
 
 def _umo(event) -> str:

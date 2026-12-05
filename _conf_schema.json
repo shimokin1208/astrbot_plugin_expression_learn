@@ -121,5 +121,34 @@
     "type": "string",
     "hint": "档案第一行的名字。空着就等「表达 称呼」或者导入旧档案时带上。",
     "default": ""
+  },
+  "merge_enabled": {
+    "description": "合并碎片消息",
+    "type": "bool",
+    "hint": "连续发来的几条先攒着，静默一会儿再一次交给模型。",
+    "default": true
+  },
+  "merge_private": {
+    "description": "私聊合并",
+    "type": "bool",
+    "default": true
+  },
+  "merge_group": {
+    "description": "群聊合并",
+    "type": "bool",
+    "hint": "默认关闭。打开后只合并同一个人在短时间里连发的消息。",
+    "default": false
+  },
+  "merge_wait_seconds": {
+    "description": "静默等待（秒）",
+    "type": "int",
+    "hint": "这几秒里没有新消息，就把攒下的一起回答。聊天里也可以发「表达 等待 6」。",
+    "default": 6
+  },
+  "merge_max_seconds": {
+    "description": "最长攒多久（秒）",
+    "type": "int",
+    "hint": "一直发也不无限等，到点就先回答已经收到的。",
+    "default": 30
   }
 }

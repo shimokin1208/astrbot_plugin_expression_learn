@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from core.burst import BurstBuffer
 from core.archive import parse_archive, render_archive
 from core.commands import parse_command
 from core.correct import apply_feedback, apply_forbid, feedback_kind
@@ -252,6 +253,23 @@ class ReviewBoardTests(unittest.TestCase):
             self.assertEqual(result["profile"]["user_id"], "2559099352")
             self.assertEqual(result["profile"]["approved"], 1)
             self.assertIn("叽里咕噜", result["profile"]["rules"][0]["pattern"])
+
+
+class BurstTests(unittest.TestCase):
+    def test_only_the_latest_waiter_flushes(self):
+        bursts = BurstBuffer()
+        first, immediate = bursts.push("chat", "你到哪了", now=0, max_seconds=30)
+        self.assertIsNone(immediate)
+        second, immediate = bursts.push("chat", "别磨蹭", now=2, max_seconds=30)
+        self.assertIsNone(immediate)
+        self.assertIsNone(bursts.finish("chat", first))
+        self.assertEqual(bursts.finish("chat", second), "你到哪了\n别磨蹭")
+
+    def test_long_burst_flushes_without_another_wait(self):
+        bursts = BurstBuffer()
+        bursts.push("chat", "第一句", now=0, max_seconds=30)
+        _token, immediate = bursts.push("chat", "太晚了", now=30, max_seconds=30)
+        self.assertEqual(immediate, "第一句\n太晚了")
 
 
 if __name__ == "__main__":
