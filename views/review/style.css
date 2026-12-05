@@ -1,14 +1,24 @@
 :root {
   color-scheme: light;
-  --paper: #f3efe6;
+  --paper: #f7f3ec;
   --ink: #1d1a16;
   --muted: #6d645b;
-  --line: #ddd4c6;
-  --card: #fffdf8;
+  --line: #e4dac9;
+  --card: #fffdf9;
   --pending: #9a4d12;
   --approved: #1d6b45;
   --rejected: #8d3b3b;
   --focus: #c4552a;
+  --tint-situation: #fff3e4;
+  --tint-pattern: #eaf6ef;
+  --tint-instruction: #eef2fa;
+  --tint-evidence: #f8eff4;
+  --tint-avoid: #f7f1e8;
+  --tint-pending-bar: #f3e2cc;
+  --tint-approved-bar: #d4eadf;
+  --tint-rejected-bar: #efdede;
+  --tint-scene: #f0f4fa;
+  --soft-shadow: 0 8px 24px rgba(70, 50, 20, 0.05);
   font-family: "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
@@ -23,13 +33,26 @@ body.dark {
   --approved: #8dcca8;
   --rejected: #e0a0a0;
   --focus: #e2a15a;
+  --tint-situation: #2a2218;
+  --tint-pattern: #1a2620;
+  --tint-instruction: #1a1f2a;
+  --tint-evidence: #261a22;
+  --tint-avoid: #262018;
+  --tint-pending-bar: #3a2a18;
+  --tint-approved-bar: #1c2e24;
+  --tint-rejected-bar: #2e1c1c;
+  --tint-scene: #1a1f28;
+  --soft-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background:
+    radial-gradient(1200px 400px at 10% -10%, rgba(196, 85, 42, 0.07), transparent 55%),
+    radial-gradient(900px 360px at 100% 0%, rgba(29, 107, 69, 0.06), transparent 50%),
+    var(--paper);
   color: var(--ink);
   line-height: 1.45;
 }
@@ -85,24 +108,20 @@ h2 { margin: 0 0 0.6rem; font-size: 0.95rem; }
 
 aside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
 
-.person, .card {
+.person {
   width: 100%;
   text-align: left;
   border-radius: 12px;
   padding: 0.55rem 0.7rem;
 }
 
-.card { margin-bottom: 0.45rem; }
+.person.on { border-color: var(--ink); background: linear-gradient(180deg, #fff8ef, var(--card)); }
 
-.person.on, button.card.on { border-color: var(--ink); }
-
-.person small, .situation, .detail, .hint, .empty, .meta, .extra { color: var(--muted); }
+.person small, .hint, .empty, .meta, .extra { color: var(--muted); }
 
 .person small { display: block; }
 
-.pattern { margin: 0.15rem 0; font-size: 1.02rem; color: var(--ink); }
-
-.tabs { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.tabs { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.35rem; }
 
 .tabs button.on { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 
@@ -111,7 +130,8 @@ aside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; 
   padding: 0.8rem;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: var(--card);
+  background: linear-gradient(180deg, #fffaf3, var(--card));
+  box-shadow: var(--soft-shadow);
   display: grid;
   gap: 0.55rem;
 }
@@ -136,7 +156,8 @@ textarea { resize: vertical; }
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 0.8rem;
-  background: var(--card);
+  background: linear-gradient(180deg, #fffaf3, var(--card));
+  box-shadow: var(--soft-shadow);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.45rem;
@@ -146,7 +167,160 @@ textarea { resize: vertical; }
 
 .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 
-.quotes { padding-left: 1.1rem; }
+.quotes { padding-left: 1.1rem; margin: 0.2rem 0; }
+
+#list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.rule-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--soft-shadow);
+  overflow: hidden;
+  text-align: left;
+}
+
+.rule-card.on {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--focus) 30%, transparent), var(--soft-shadow);
+}
+
+.rule-card.state-pending { border-left: 4px solid color-mix(in srgb, var(--pending) 70%, white); }
+.rule-card.state-approved { border-left: 4px solid color-mix(in srgb, var(--approved) 65%, white); }
+.rule-card.state-rejected { border-left: 4px solid color-mix(in srgb, var(--rejected) 65%, white); }
+
+.rule-head {
+  width: 100%;
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.7rem 0.8rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rule-head:hover { background: color-mix(in srgb, var(--focus) 5%, transparent); }
+
+.rule-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  background: var(--tint-pending-bar);
+  color: var(--pending);
+  font-size: 0.72rem;
+}
+
+.rule-card.state-approved .badge {
+  background: var(--tint-approved-bar);
+  color: var(--approved);
+}
+
+.rule-card.state-rejected .badge {
+  background: var(--tint-rejected-bar);
+  color: var(--rejected);
+}
+
+.chevron {
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.field {
+  border-radius: 10px;
+  padding: 0.42rem 0.55rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 0.12rem;
+}
+
+.field-situation { background: var(--tint-situation); }
+.field-pattern { background: var(--tint-pattern); }
+.field-instruction { background: var(--tint-instruction); }
+.field-evidence { background: var(--tint-evidence); }
+.field-avoid { background: var(--tint-avoid); }
+
+.field-body {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.94rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.field-pattern .field-body {
+  font-size: 1.02rem;
+  font-weight: 520;
+}
+
+.rule-body {
+  display: none;
+  padding: 0 0.8rem 0.8rem;
+  gap: 0.4rem;
+}
+
+.rule-card.open .rule-body {
+  display: grid;
+}
+
+.evidence-list {
+  margin: 0;
+  padding-left: 1rem;
+  display: grid;
+  gap: 0.28rem;
+}
+
+.evidence-list li {
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.evidence-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.scene-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.7rem 0.8rem;
+  background: linear-gradient(180deg, var(--tint-scene), var(--card));
+  box-shadow: var(--soft-shadow);
+  display: grid;
+  gap: 0.4rem;
+}
+
+.extra {
+  margin-top: 1rem;
+  padding: 0.8rem;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+}
+
+.extra h2 { margin-top: 0.6rem; }
+.extra h2:first-child { margin-top: 0; }
 
 @media (max-width: 760px) {
   .layout, .importer .row, .work, .editor { grid-template-columns: 1fr; }
